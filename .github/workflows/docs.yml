@@ -1,0 +1,80 @@
+name: Documentation
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build documentation
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      CXX: g++-14
+    steps:
+      # actions/checkout@v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      # actions/checkout@v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: erbsland-dev/erbsland-core
+          path: test/erbsland-core
+          persist-credentials: false
+
+      # actions/setup-python@v7.0.0
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        with:
+          python-version: '3.14'
+
+      - name: Install documentation dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y doxygen
+          python -m pip install -r test/erbsland-core/doc/requirements-doc.txt
+
+      - name: Build the LDAP documentation tool
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_UNITY_BUILD=ON -DERBSLAND_LDAP_ENABLE_TESTS=OFF -DERBSLAND_LDAP_ENABLE_TOOLS=ON
+          cmake --build build --parallel 2 --target erbsland-ldap-tool
+
+      - name: Build HTML and check references
+        run: sphinx-build -W --keep-going -b html -d _build/doctrees doc _build/html
+        env:
+          PYTHONPATH: ${{ github.workspace }}/test/erbsland-core/doc/_ext
+          ERBSLAND_LDAP_TOOL: ${{ github.workspace }}/build/tool/erbsland-ldap-tool
+
+      - name: Package the site for Pages
+        if: github.event_name != 'pull_request'
+        # actions/upload-pages-artifact@v5.0.0
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9
+        with:
+          path: _build/html
+
+  deploy:
+    name: Publish documentation
+    if: github.repository == 'erbsland-dev/erbsland-core-ldap' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        # actions/deploy-pages@v5.0.1
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346

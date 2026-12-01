@@ -1,0 +1,47 @@
+# Copyright (c) 2026 Tobias Erbsland - https://erbsland.dev
+# SPDX-License-Identifier: Apache-2.0
+
+cmake_minimum_required(VERSION 3.28)
+
+project(erbsland-core-ldap VERSION 1.0.0 LANGUAGES CXX)
+
+option(ERBSLAND_LDAP_ENABLE_TESTS "Build LDAP development tests" ${PROJECT_IS_TOP_LEVEL})
+option(ERBSLAND_LDAP_ENABLE_TOOLS "Build the LDAP maintenance tool" ${PROJECT_IS_TOP_LEVEL})
+
+if(PROJECT_IS_TOP_LEVEL)
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../erbsland-core/CMakeLists.txt")
+        set(core_directory "${CMAKE_CURRENT_SOURCE_DIR}/../erbsland-core")
+    elseif(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/test/erbsland-core/CMakeLists.txt")
+        set(core_directory "${CMAKE_CURRENT_SOURCE_DIR}/test/erbsland-core")
+    else()
+        message(FATAL_ERROR "Erbsland Core was not found at ../erbsland-core or test/erbsland-core. Run setup.py.")
+    endif()
+    if(ERBSLAND_LDAP_ENABLE_TOOLS)
+        set(ERBSLAND_CORE_ENABLE_TOOL_LIBRARIES ON)
+    endif()
+    add_subdirectory("${core_directory}" erbsland-core EXCLUDE_FROM_ALL)
+endif()
+
+if(NOT TARGET erbsland::core)
+    message(FATAL_ERROR "Add erbsland/core before erbsland/ldap with add_subdirectory().")
+endif()
+add_library(erbsland-core-ldap STATIC)
+add_library(erbsland::ldap ALIAS erbsland-core-ldap)
+erbsland_core_setup_static_library(TARGET erbsland-core-ldap)
+target_include_directories(erbsland-core-ldap INTERFACE "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>")
+add_subdirectory(src)
+
+if(ERBSLAND_LDAP_ENABLE_TESTS)
+    enable_testing()
+    if(NOT TARGET erbsland-unittest)
+        add_subdirectory(test/erbsland-unittest EXCLUDE_FROM_ALL)
+    endif()
+    add_subdirectory(test/unittest)
+    add_subdirectory(test/query)
+endif()
+if(ERBSLAND_LDAP_ENABLE_TOOLS)
+    if(NOT TARGET erbsland-core-tool-frame)
+        message(FATAL_ERROR "Enable ERBSLAND_CORE_ENABLE_TOOL_LIBRARIES before adding Core to build the LDAP tool.")
+    endif()
+    add_subdirectory(tool)
+endif()

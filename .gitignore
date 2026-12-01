@@ -1,0 +1,51 @@
+*.d
+*.slo
+*.lo
+*.o
+*.obj
+*.gch
+*.pch
+*.so
+*.dylib
+*.dll
+*.lai
+*.la
+*.a
+*.lib
+*.exe
+*.out
+*.app
+
+# IDE/OS/Environments
+.idea
+.cache
+.venv
+venv
+__pycache__
+.DS_Store
+
+# security/privacy
+.env
+.output*
+/*.log
+
+# Hosting and building
+.clang-format-last-run
+/cmake-*
+build
+_build
+_profile
+/fuzzing/
+_doxygen_input
+temporary_data
+
+# Common temporary development files
+TODO.md
+/tmp
+
+# Local Erbsland Core clone for development
+/test/erbsland-core
+
+# Installed development tool
+/tool/bin/
+/erbsland-ldap-tool

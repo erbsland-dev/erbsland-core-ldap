@@ -1,0 +1,7 @@
+----[ Update Public Headers ]-----------------------------------------------------------------------------------------
+Generate Namespace Headers   : No
+Excluded Directories         : "impl"
+Excluded Headers             : "*_*.hpp", "fwd.hpp", "all.hpp"
+
+----[ Update Public Headers . Directory . Ldap ]----------------------------------------------------------------------
+Flatten                      : No

@@ -1,0 +1,25 @@
+----[ Anti Patterns ]-------------------------------------------------------------------------------------------------
+Source Directories           : "src", "tool/app/src", "test/unittest/src", "test/query/src"
+File Suffixes                : ".cpp", ".hpp", ".tpp"
+
+----[ Anti Patterns . Namespace Noise ]-------------------------------------------------------------------------------
+Domains                      : "text", "unit", "err", "mem", "options", "path", "stream"
+# Keep qualifications needed to disambiguate free functions from members and other domains.
+Ignored Symbols              : "mem::secureErase", "text::join"
+
+----[ Anti Patterns . Named Constant For Repeated Literals ]----------------------------------------------------------
+Key Functions                :
+    * "addOption"
+    * "addRule"
+    * "get"
+    * "getOrThrow"
+    * "set"
+    * "setValue"
+    * "value"
+    * "valueOrThrow"
+Key Function Prefixes        : "getText", "getInteger", "getFlag", "getStringList", "getValue"
+
+----[ Anti Patterns . Missing Api Documentation ]---------------------------------------------------------------------
+File Exemption Texts         : "UnitTest"
+Declaration Exemption Texts  : "PrivateTag"
+

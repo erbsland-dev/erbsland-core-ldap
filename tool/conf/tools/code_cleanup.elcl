@@ -1,0 +1,55 @@
+#
+# Configuration for the code_cleanup tool.
+#
+----[ Code Cleanup ]--------------------------------------------------------------------------------------------------
+# All filesystem paths below are relative to the project root, except the formatter executable.
+
+Library Directory            : "src/erbsland"
+# Compiler-visible prefix before names in Public Header Map; independent of the source directory.
+Public Include Prefix        : "erbsland"
+Shared Include Prefix        : Yes
+Public Header Map            : "tool/data/public_headers/header_map.txt"
+File Suffixes                : ".hpp", ".h", ".hxx", ".tpp", ".cpp"
+# Exact legacy umbrella names. Excluded files remain available for include lookup.
+Excluded Names               : "fwd.hpp", "all.hpp"
+
+# Each tree has its own include roots, matching its compiler search paths.
+# Directories are globs selecting recursive source roots. Each matched root and the
+# source file's directory are always searched; sibling data/templates are excluded.
+# Include Roots recognize local headers; they do not add files to be cleaned.
+----[ Code Cleanup . Sources . Library ]------------------------------------------------------------------------------
+Directories                  : "src/erbsland"
+Include Style                : "relative"
+
+----[ Code Cleanup . Sources . Tests ]--------------------------------------------------------------------------------
+Directories                  : "test/unittest/src"
+Include Style                : "public"
+Include Roots                : "test/unittest/src"
+
+----[ Code Cleanup . Sources . Tool ]---------------------------------------------------------------------------------
+Directories                  : "tool/app/src"
+Include Style                : "public"
+
+----[ Code Cleanup . Cmake ]------------------------------------------------------------------------------------------
+Minimum Version              : "3.28"
+
+----[ Code Cleanup . Cmake . Trees . Library ]------------------------------------------------------------------------
+Directory                    : "src"
+Target                       : "erbsland-core-ldap"
+
+----[ Code Cleanup . Cmake . Trees . Tests ]--------------------------------------------------------------------------
+Directory                    : "test/unittest/src"
+Target                       : "erbsland-ldap-unittest"
+
+----[ Code Cleanup . Cmake . Trees . Tool Executable ]----------------------------------------------------------------
+Directory                    : "tool/app/src"
+Target                       : "erbsland-ldap-tool"
+
+----[ Code Cleanup . Format ]-----------------------------------------------------------------------------------------
+Executable                   : "clang-format"
+Style File                   : ".clang-format"
+Cache File                   : ".cache/code_cleanup/fingerprints.txt"
+# The first run establishes a fully formatted baseline. Later runs format only
+# changed code; leading include edits are handled by the fast C++ pass.
+# Style/formatter changes invalidate the baseline. --full-format refreshes it.
+# There is no periodic full run. --check never updates files or this cache.

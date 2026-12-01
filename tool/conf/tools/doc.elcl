@@ -1,0 +1,23 @@
+----[ Doc Build ]-----------------------------------------------------------------------------------------------------
+
+----[ Doc Process Rst ]-----------------------------------------------------------------------------------------------
+Doxygen Index                : "_build/breathe/doxygen/erbsland-core-ldap/xml/index.xml"
+
+----[ Doc Update Reference ]------------------------------------------------------------------------------------------
+Excluded Header Names        : "all.hpp"
+Excluded Directory Names     : "impl"
+
+---*[ Doc Update Reference . Reference Groups ]*---------------------------------------------------------------------
+Page                         : "connection.rst"
+Title                        : "Connection Options"
+Headers                      : "ldap/ConnectionOptions.hpp", "ldap/ConnectionOptionsParser.hpp", "ldap/Transport.hpp", "ldap/Authentication.hpp"
+
+---*[ Doc Update Reference . Reference Groups ]*---------------------------------------------------------------------
+Page                         : "reads.rst"
+Title                        : "Directory Reads"
+Headers                      : "ldap/Path.hpp", "ldap/Filter.hpp", "ldap/SearchOptions.hpp", "ldap/SearchScope.hpp", "ldap/GetOptions.hpp", "ldap/ReadResult.hpp", "ldap/ReadResultPtr.hpp", "ldap/Object.hpp", "ldap/ObjectPtr.hpp", "ldap/Attribute.hpp", "ldap/Value.hpp"
+
+---*[ Doc Update Reference . Reference Groups ]*---------------------------------------------------------------------
+Page                         : "sessions.rst"
+Title                        : "Sessions and Requests"
+Headers                      : "ldap/Session.hpp", "ldap/SessionPtr.hpp", "ldap/SessionEventEditor.hpp", "ldap/Request.hpp", "ldap/RequestPtr.hpp", "ldap/RequestEventEditor.hpp", "ldap/Error.hpp", "ldap/ErrorKind.hpp", "ldap/EventFn.hpp", "ldap/SessionErrorFn.hpp", "ldap/ReadResultFn.hpp", "ldap/RequestErrorFn.hpp"
