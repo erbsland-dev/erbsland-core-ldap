@@ -11,7 +11,7 @@ if plugin_path.is_file():
     sys.path.insert(0, plugin_path.read_text(encoding="utf-8").strip())
 
 project = "Erbsland Core LDAP"
-release = "1.0.0"
+release = "1.0.1"
 author = "Tobias Erbsland"
 extensions = ["breathe", "erbsland_breathe", "erbsland_badges", "erbsland_doxygen"]
 html_theme = "sphinx_rtd_theme"

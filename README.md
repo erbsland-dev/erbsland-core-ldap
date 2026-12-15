@@ -13,7 +13,7 @@ From the project root, add each dependency you need:
 ```sh
 git submodule add https://github.com/erbsland-dev/erbsland-core.git erbsland/core
 git submodule add https://github.com/erbsland-dev/erbsland-core-ldap.git erbsland/ldap
-git -C erbsland/ldap checkout v1.0.0
+git -C erbsland/ldap checkout v1.0.1
 ```
 
 In `erbsland/CMakeLists.txt`, add Core first so its target is available to LDAP.

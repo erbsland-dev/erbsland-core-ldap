@@ -5,6 +5,11 @@
 Sessions and Requests
 *********************
 
+A session or request failure supplies a short summary in ``Error::title()`` and an explanation in
+``Error::message()``. A rejected simple bind identifies authentication as the failed step, with guidance
+for invalid bind identities and credentials. ``Error::resultCode()`` retains the numeric LDAP result
+for programmatic handling.
+
 Interface
 =========
 

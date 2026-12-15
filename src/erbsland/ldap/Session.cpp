@@ -22,6 +22,7 @@
 #include <erbsland/ParameterFailure.hpp>
 #include <erbsland/ParseError.hpp>
 #include <erbsland/RuntimeError.hpp>
+#include <erbsland/StringJoins.hpp>
 #include <erbsland/TcpConnection.hpp>
 #include <erbsland/TcpConnectionEventEditor.hpp>
 #include <erbsland/TlsClientConnection.hpp>
@@ -39,6 +40,7 @@ using err::OutOfRangeFailure;
 using err::ParameterFailure;
 using err::ParseError;
 using err::RuntimeError;
+using text::String;
 using unit::ByteIndex;
 using namespace text::literals;
 using impl::Codec;
@@ -115,7 +117,11 @@ void Session::submit(const RequestPtr &request) {
         _state->pending.set(id, request);
         _state->output.push_back(std::move(bytes));
     } catch (const OutOfRangeFailure &) {
-        request->complete(Error{ErrorKind::Protocol, "The LDAP read exceeds the BER encoding limits."_el});
+        request->complete(
+            Error{
+                ErrorKind::Protocol,
+                "Could not send the LDAP read"_el,
+                "The request exceeds the BER encoding limits."_el});
         return;
     }
     flushOutput();
@@ -151,7 +157,11 @@ void Session::startTransport() {
             .onClosed([weak](const network::ConnectionCloseContext &) -> void {
                 if (const auto session = weak.lock();
                     session && session->_state->phase != SessionState::Phase::Terminal) {
-                    session->finish(Error{ErrorKind::Network, "The LDAP peer closed the connection."_el});
+                    session->finish(
+                        Error{
+                            ErrorKind::Network,
+                            "LDAP connection closed"_el,
+                            "The LDAP peer closed the connection."_el});
                 }
             })
             .onFinal([weak]() -> void {
@@ -215,7 +225,11 @@ void Session::transportReady() {
         try {
             state.output.push_back(Codec::bind(state.bindId, state.options.username(), state.options._password));
         } catch (const OutOfRangeFailure &) {
-            session->finish(Error{ErrorKind::Protocol, "The LDAP bind exceeds the BER encoding limit."_el});
+            session->finish(
+                Error{
+                    ErrorKind::Protocol,
+                    "Could not send the LDAP simple bind"_el,
+                    "The request exceeds the BER encoding limit."_el});
             return;
         }
         session->flushOutput();
@@ -267,8 +281,16 @@ void Session::receive(mem::ByteBlock data) {
     if (_state->phase == SessionState::Phase::Terminal) {
         return;
     }
-    const auto ldapError = [this](const Codec::Result &result) -> Error {
-        auto error = Error{ErrorKind::Ldap, redact(result.diagnostic)};
+    const auto ldapError = [this](const Codec::Result &result, const String &title, String reason = {}) -> Error {
+        if (reason.isEmpty()) {
+            reason = redact(result.diagnostic);
+        } else if (!result.diagnostic.isEmpty()) {
+            reason = text::join(reason, " Server diagnostic: "_el, redact(result.diagnostic));
+        }
+        if (reason.isEmpty()) {
+            reason = "The LDAP server returned an error code without a diagnostic."_el;
+        }
+        auto error = Error{ErrorKind::Ldap, title, std::move(reason)};
         error._resultCode = result.code;
         error._matchedDn = result.matchedDn;
         error._referralUrls = result.referrals;
@@ -297,9 +319,13 @@ void Session::receive(mem::ByteBlock data) {
                 const auto result = Codec::result(operation);
                 if (Codec::isDisconnectNotice(operation)) {
                     if (result.code == 0) {
-                        finish(Error{ErrorKind::Network, "The LDAP server sent a disconnect notice."_el});
+                        finish(
+                            Error{
+                                ErrorKind::Network,
+                                "LDAP connection closed"_el,
+                                "The LDAP server sent a disconnect notice."_el});
                     } else {
-                        finish(ldapError(result));
+                        finish(ldapError(result, "LDAP server ended the session"_el));
                     }
                 }
                 continue;
@@ -307,7 +333,17 @@ void Session::receive(mem::ByteBlock data) {
             if (_state->phase == SessionState::Phase::Binding && id == _state->bindId && tag == Codec::BindResponse) {
                 const auto result = Codec::result(operation);
                 if (result.code != 0) {
-                    finish(ldapError(result));
+                    constexpr auto cInvalidDnSyntax = 34;
+                    constexpr auto cInvalidCredentials = 49;
+                    auto reason = String{};
+                    if (result.code == cInvalidDnSyntax) {
+                        reason =
+                            "The server rejected the bind identity as an invalid distinguished name. "
+                            "Check the bind username and use a DN or another identity format accepted by the server."_el;
+                    } else if (result.code == cInvalidCredentials) {
+                        reason = "The server rejected the bind credentials. Check the bind username and password."_el;
+                    }
+                    finish(ldapError(result, "LDAP simple bind failed"_el, std::move(reason)));
                     continue;
                 }
                 _state->phase = SessionState::Phase::Authenticated;
@@ -339,7 +375,7 @@ void Session::receive(mem::ByteBlock data) {
                 if (result.code == 0) {
                     request->complete(std::nullopt);
                 } else {
-                    request->complete(ldapError(result));
+                    request->complete(ldapError(result, "LDAP read failed"_el));
                 }
                 pending.remove(id);
             } else {
@@ -347,7 +383,7 @@ void Session::receive(mem::ByteBlock data) {
             }
         }
     } catch (const ParseError &failure) {
-        finish(Error{ErrorKind::Protocol, redact(failure.reason())});
+        finish(Error{ErrorKind::Protocol, "Could not process the LDAP response"_el, redact(failure.reason())});
     }
 }
 
@@ -363,7 +399,7 @@ void Session::handleNetworkError(const network::NetworkErrorContext &context) {
     if (_state->phase == SessionState::Phase::Terminal) {
         return;
     }
-    auto error = Error{ErrorKind::Network, redact(context.description())};
+    auto error = Error{ErrorKind::Network, redact(context.title()), redact(context.description())};
     error._networkContext = context;
     finish(std::move(error));
 }
@@ -375,7 +411,8 @@ void Session::finish(std::optional<Error> error) {
     }
     const auto ready = state.phase == SessionState::Phase::Ready;
     state.phase = SessionState::Phase::Terminal;
-    const auto requestError = error.value_or(Error{ErrorKind::SessionClosed, "The LDAP session was closed."_el});
+    const auto requestError =
+        error.value_or(Error{ErrorKind::SessionClosed, "LDAP read interrupted"_el, "The LDAP session was closed."_el});
     for (const auto &[id, request] : state.pending) {
         request->complete(requestError);
     }

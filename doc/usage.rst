@@ -12,7 +12,7 @@ Place LDAP beside it at ``erbsland/ldap``.
 
     git submodule add https://github.com/erbsland-dev/erbsland-core.git erbsland/core
     git submodule add https://github.com/erbsland-dev/erbsland-core-ldap.git erbsland/ldap
-    git -C erbsland/ldap checkout v1.0.0
+    git -C erbsland/ldap checkout v1.0.1
     git add .gitmodules erbsland/core erbsland/ldap
 
 Commit the submodule revisions with your application. After cloning it, run

@@ -21,7 +21,9 @@ class Error final {
 public: // accessors
     /// Get the failure category.
     [[nodiscard]] auto kind() const -> ErrorKind { return _kind; }
-    /// Get the diagnostic message.
+    /// Get a short summary of what failed.
+    [[nodiscard]] auto title() const -> text::String { return _title; }
+    /// Get the reason for the failure, including the server diagnostic when available.
     [[nodiscard]] auto message() const -> text::String { return _message; }
     /// Get the numeric result code for an LDAP error.
     [[nodiscard]] auto resultCode() const -> std::optional<std::int32_t> { return _resultCode; }
@@ -35,11 +37,13 @@ public: // accessors
 private:
     /// Construct a failure with a diagnostic.
     /// @param kind The category of failure.
-    /// @param message The diagnostic supplied to event handlers.
-    Error(ErrorKind kind, text::String message);
+    /// @param title A summary of what failed.
+    /// @param message The reason supplied to event handlers.
+    Error(ErrorKind kind, text::String title, text::String message);
 
 private:
     ErrorKind _kind;                                             ///< Failure category.
+    text::String _title;                                         ///< Summary of what failed.
     text::String _message;                                       ///< Diagnostic message.
     std::optional<std::int32_t> _resultCode;                     ///< LDAP result code.
     text::String _matchedDn;                                     ///< Matched directory DN.

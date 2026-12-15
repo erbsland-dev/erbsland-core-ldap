@@ -51,6 +51,7 @@ private:
     }
 
     void report(const ldap::Error &error) {
+        (void)el::io::printErrorLine(error.title());
         (void)el::io::printErrorLine(error.message());
         _exitCode = el::ExitCode::failure();
     }

@@ -302,7 +302,11 @@ public:
                     .onReady([&]() -> void { log.append("ready"_el); })
                     .onError([&](const el::ldap::Error &error) -> void {
                         REQUIRE_EQUAL(error.resultCode().value(), 49);
-                        REQUIRE_EQUAL(error.message(), "Rejected [redacted]"_el);
+                        REQUIRE_EQUAL(error.title(), "LDAP simple bind failed"_el);
+                        REQUIRE_EQUAL(
+                            error.message(),
+                            "The server rejected the bind credentials. Check the bind username and password. "
+                            "Server diagnostic: Rejected [redacted]"_el);
                         log.append("error"_el);
                     })
                     .onFinal([&]() -> void { _done = true; });

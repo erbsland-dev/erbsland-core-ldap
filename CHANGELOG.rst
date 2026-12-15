@@ -2,6 +2,14 @@
 Change Log
 **********
 
+1.0.1
+=====
+
+* Report a short failure summary through ``Error::title()`` and a detailed explanation through ``Error::message()``.
+* Explain why LDAP simple bind failed when the server rejects the bind identity or credentials. Keep the numeric
+  result code available through ``Error::resultCode()`` and retain the server diagnostic with the password redacted.
+* Verified compatibility with Erbsland Core 0.94.0.
+
 1.0.0
 =====
 

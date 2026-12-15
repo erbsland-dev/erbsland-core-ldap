@@ -3,7 +3,7 @@
 
 cmake_minimum_required(VERSION 3.28)
 
-project(erbsland-core-ldap VERSION 1.0.0 LANGUAGES CXX)
+project(erbsland-core-ldap VERSION 1.0.1 LANGUAGES CXX)
 
 option(ERBSLAND_LDAP_ENABLE_TESTS "Build LDAP development tests" ${PROJECT_IS_TOP_LEVEL})
 option(ERBSLAND_LDAP_ENABLE_TOOLS "Build the LDAP maintenance tool" ${PROJECT_IS_TOP_LEVEL})
